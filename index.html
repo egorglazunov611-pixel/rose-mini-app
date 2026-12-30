@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#050307">
+<title>Для тебя 🌹</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050307;color:#f8eaf2;font-family:Arial,sans-serif}
+body{display:flex;align-items:center;justify-content:center}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.caption{position:absolute;top:10%;width:100%;text-align:center;font-size:clamp(22px,6vw,34px);letter-spacing:1px;color:#f4dce9;text-shadow:0 0 16px #f05a9c}
+.sub{position:absolute;bottom:7%;font-size:12px;letter-spacing:3px;color:#a78b9b;opacity:.8}
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div class="caption">для тебя<span class="cursor">|</span></div>
+<div class="sub">С ТЕПЛОМ 🌹</div>
+<script>
+const c=document.getElementById('scene'),ctx=c.getContext('2d');
+let w,h,dpr,particles=[],t=0;
+function resize(){dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;c.width=w*dpr;c.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);build()}
+function rosePoint(a){
+  // Stylized layered rose silhouette with curled inner petals.
+  const r= Math.sqrt(Math.max(0,Math.cos(5*a)))*0.43+0.57;
+  const radius=Math.min(w,h)*0.29*r;
+  return {x:w/2+Math.cos(a)*radius,y:h*.49+Math.sin(a)*radius*1.04};
+}
+function build(){
+ particles=[];
+ const step=5;
+ for(let y=-1;y<=1;y+=step/Math.min(w,h)){
+  for(let x=-1;x<=1;x+=step/Math.min(w,h)){
+   const px=w/2+x*Math.min(w,h)*.34, py=h*.49+y*Math.min(w,h)*.36;
+   const nx=(px-w/2)/(Math.min(w,h)*.31), ny=(py-h*.49)/(Math.min(w,h)*.33);
+   const ang=Math.atan2(ny,nx), rad=Math.sqrt(nx*nx+ny*ny);
+   const edge=.58+.16*Math.cos(5*ang)+.08*Math.sin(9*ang);
+   const inner=rad<edge && rad>.12;
+   if(inner && Math.random()>.13){
+    particles.push({x:px,y:py,phase:Math.random()*6.28,size:7+Math.random()*2.8,
+      text:Math.random()>.12?'для тебя':'♥',pink:Math.random()});
+   }
+  }
+ }
+}
+function draw(){
+ t+=.012;ctx.clearRect(0,0,w,h);
+ const glow=ctx.createRadialGradient(w/2,h*.49,5,w/2,h*.49,Math.min(w,h)*.42);
+ glow.addColorStop(0,'rgba(183,22,91,.12)');glow.addColorStop(1,'rgba(0,0,0,0)');
+ ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
+ for(const p of particles){
+  const pulse=.55+.45*Math.sin(t*1.5+p.phase);
+  ctx.globalAlpha=.48+pulse*.5;
+  ctx.font=`${p.size}px Georgia,serif`;
+  ctx.fillStyle=p.pink>.2?'#f05a9c':'#f4d7e5';
+  ctx.shadowColor='#e52b83';ctx.shadowBlur=5*pulse;
+  ctx.fillText(p.text,p.x+Math.sin(t+p.phase)*1.5,p.y+Math.cos(t*.8+p.phase)*1.5);
+ }
+ ctx.globalAlpha=1;ctx.shadowBlur=0;requestAnimationFrame(draw);
+}
+addEventListener('resize',resize);resize();draw();
+</script>
+</body></html>
